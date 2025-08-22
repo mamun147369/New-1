@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ads on Monetage mini app</title>
+<style>
+body {
+    margin:0; padding:0; background-color:#121212; color:#fff;
+    font-family:Arial,sans-serif; display:flex; justify-content:center; align-items:center; height:100vh;
+}
+.container {
+    text-align:center; background:#1f1f1f; padding:20px; border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.5); width:300px;
+}
+.container h1 { font-size:20px; color:#00cc00; margin-bottom:10px; }
+.developer {
+    font-size:12px; background-color:#00cc00; color:#000; padding:5px 10px; border-radius:5px;
+    margin-bottom:15px; display:inline-block; cursor:pointer; transition:0.3s;
+}
+.developer:hover { background-color:darkorange; color:#fff; }
+.stats p, .user-info p { margin:5px 0; font-size:14px; color:#fff; }
+.progress-circle {
+    width:80px; height:80px; border-radius:50%;
+    background: conic-gradient(#00cc00 0deg, #1f1f1f 0deg);
+    display:flex; justify-content:center; align-items:center; margin:10px auto; transition:background 0.5s;
+}
+.progress-circle span { font-size:18px; font-weight:bold; color:#00cc00; }
+.buttons button {
+    width:90%; margin:5px 0; padding:10px; font-size:14px;
+    border:none; border-radius:5px; color:#fff; background:#00cc00; cursor:pointer; transition:0.3s;
+}
+.buttons button:hover { background:darkorange; }
+.withdraw-section {
+    margin-top:20px; display:none; padding:20px; background:#2a2a2a; border-radius:10px;
+    box-shadow:0 4px 10px rgba(0,0,0,0.5);
+}
+.withdraw-section input, .withdraw-section select {
+    width:100%; padding:12px; margin:8px 0; border-radius:5px; border:2px solid #555; background:#333; color:#fff;
+}
+.withdraw-section input:focus, .withdraw-section select:focus { border-color:#00cc00; outline:none; }
+.withdraw-section button { background:#00cc00; width:100%; padding:12px; font-size:16px; margin-top:15px; border-radius:5px; cursor:pointer; color:#000; transition:0.3s; }
+.withdraw-section button:hover { background:darkorange; color:#fff; }
+#withdraw-status { color:red; font-size:14px; margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="container">
+<h1>Earing Technology</h1>
+<div class="developer" onclick="window.location.href='https://t.me/Bossmaster100'">Developer by Md Srabon Ahmed</div>
+
+<div class="user-info"><p>Welcome, <span id="user-name"></span></p></div>
+
+<div class="stats">
+<p>Watched Ads: <span id="watched-ads">0</span></p>
+<p>Earned Points: <span id="earned-points">0</span></p>
+</div>
+
+<div class="progress-circle"><span id="ads-progress">0%</span></div>
+
+<div class="buttons">
+<button id="watch-ad-btn" onclick="watchAd()">Watch Ad</button>
+<button id="auto-ad-btn" onclick="startAutoAds()">Auto Show Ads</button>
+<button id="stop-auto-btn" onclick="stopAutoAds()">Stop Auto Ads</button>
+<button id="withdraw-btn" onclick="showWithdrawForm()">Withdraw</button>
+</div>
+
+<div class="withdraw-section" id="withdraw-section">
+<h3 style="color:orange; margin-bottom:15px;">Withdrawal Request</h3>
+<input type="number" id="withdraw-amount" placeholder="Enter Points to Withdraw"/>
+<select id="payment-method">
+<option value="bkash">Bkash</option>
+<option value="nagad">Nagad</option>
+<option value="manual">Manual</option>
+</select>
+<input type="text" id="withdraw-phone" placeholder="Enter Phone Number"/>
+<button onclick="withdrawPoints()">Withdraw</button>
+<p id="withdraw-status"></p>
+</div>
+</div>
+
+<script src="https://jagnaimsee.net/vignette.min.js" data-zone="8696393" data-sdk="show_8696393"></script>
+<script>
+const MIN_WITHDRAW_POINTS=5;
+let watchedAdsCount=0, earnedPoints=0.0, autoAdInterval;
+const telegramUserName="@exampleUser";
+document.getElementById("user-name").textContent=telegramUserName;
+
+if(localStorage.getItem('watchedAdsCount')){
+    watchedAdsCount=parseInt(localStorage.getItem('watchedAdsCount'));
+    earnedPoints=parseFloat(localStorage.getItem('earnedPoints'));
+    document.getElementById('watched-ads').textContent=watchedAdsCount;
+    document.getElementById('earned-points').textContent=earnedPoints.toFixed(2);
+    updateProgressCircle();
+}
+
+function watchAd(){
+    if(typeof show_8696393==='function'){
+        show_8696393().then(()=>{updateUserStats()}).catch(()=>{updateUserStats();});
+    }else{updateUserStats();}
+}
+
+function updateUserStats(){
+    watchedAdsCount++; earnedPoints+=0.5;
+    document.getElementById('watched-ads').textContent=watchedAdsCount;
+    document.getElementById('earned-points').textContent=earnedPoints.toFixed(2);
+    localStorage.setItem('watchedAdsCount', watchedAdsCount);
+    localStorage.setItem('earnedPoints', earnedPoints.toFixed(2));
+    updateProgressCircle();
+}
+
+function updateProgressCircle(){
+    const percentage=Math.min((watchedAdsCount/10)*100,100);
+    document.getElementById('ads-progress').textContent=`${percentage.toFixed(0)}%`;
+    const degrees=(percentage/100)*360;
+    document.querySelector('.progress-circle').style.background=`conic-gradient(#00cc00 ${degrees}deg, #1f1f1f ${degrees}deg)`;
+}
+
+function startAutoAds(){
+    autoAdInterval=setInterval(watchAd,5000);
+    document.getElementById('auto-ad-btn').disabled=true;
+    document.getElementById('stop-auto-btn').disabled=false;
+}
+
+function stopAutoAds(){
+    clearInterval(autoAdInterval);
+    document.getElementById('auto-ad-btn').disabled=false;
+    document.getElementById('stop-auto-btn').disabled=true;
+}
+
+function showWithdrawForm(){document.getElementById('withdraw-section').style.display='block';}
+
+async function withdrawPoints(){
+    const amount=parseFloat(document.getElementById('withdraw-amount').value);
+    const paymentMethod=document.getElementById('payment-method').value;
+    const phone=document.getElementById('withdraw-phone').value;
+
+    if(amount<MIN_WITHDRAW_POINTS){document.getElementById('withdraw-status').textContent=`Minimum withdrawal amount is ${MIN_WITHDRAW_POINTS} points.`; return;}
+    if(amount>earnedPoints){document.getElementById('withdraw-status').textContent=`Insufficient balance. You have ${earnedPoints.toFixed(2)} points.`; return;}
+
+    earnedPoints-=amount;
+    document.getElementById('earned-points').textContent=earnedPoints.toFixed(2);
+    localStorage.setItem('earnedPoints', earnedPoints.toFixed(2));
+
+    try{
+        const res=await fetch('/api/withdraw',{method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({username:telegramUserName, amount, paymentMethod, phone})});
+        const data=await res.json();
+        document.getElementById('withdraw-status').textContent=data.success?'Withdrawal request sent successfully!':'Failed to send withdrawal request.';
+    }catch(err){
+        document.getElementById('withdraw-status').textContent='Error sending request.'; console.error(err);
+    }
+
+    document.getElementById('withdraw-amount').value='';
+    document.getElementById('withdraw-phone').value='';
+}
+</script>
+</body>
+</html>
